@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Título atualizado -->
+  <title>Memória Premiada de Natal ✨</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { 
+        'christmas-red': '#C81E1E',
+        'christmas-gold': '#FFD700'
+      } } }
+    }
+  </script>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+
+ <style>
+  /* @font-face { font-family: 'MynaruseFlare'; src: url('assets/fonts/regular.ttf') format('truetype'); } */
+  
+
+  body { 
+    /* font-family: 'MynaruseFlare', sans-serif;  */
+    font-family: 'Montserrat', sans-serif; /* Fonte trocada para Montserrat */
+    background-image: url('assets/background-natal2.jpeg');
+    background-size: cover;
+    background-repeat: repeat;
+    color: #3A3A3A; 
+    min-height: 100vh; 
+  }
+  
+  h1, h2, h3, p, button, select {
+    font-family: 'Montserrat', sans-serif;
+  }
+    
+  /* Layout do jogo (sem alterações, exceto cores no HTML) */
+  .transform-style-3d { transform-style: preserve-3d; }
+  .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; transition: transform 0.6s; border-radius: 0.75rem; }
+  .card-front { transform: rotateY(180deg); }
+  .flipped .card-back { transform: rotateY(-180deg); }
+  .flipped .card-front { transform: rotateY(0deg); }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); } 20%, 40%, 60%, 80% { transform: translateX(5px); }
+  }
+  .animate-shake { animation: shake 0.5s ease-in-out; }
+  
+  #gameBoard[data-difficulty="easy"] { grid-template-columns: repeat(3, 1fr); }
+  #gameBoard[data-difficulty="medium"] { grid-template-columns: repeat(5, 1fr); }
+  @media (min-width: 640px) { #gameBoard[data-difficulty="medium"] { grid-template-columns: repeat(5, 1fr); } }
+  #gameBoard[data-difficulty="hard"] { grid-template-columns: repeat(6, 1fr); } 
+  @media (min-width: 768px) { #gameBoard[data-difficulty="hard"] { grid-template-columns: repeat(7, 1fr); } }
+
+  .zoom-logo-verso { transform: scale(1.2) translateY(8%); }
+
+  .text-shadow-custom {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4); /* Sombra preta com 40% de opacidade */
+  }
+
+</style>
+</head>
+<body class="pt-4 sm:p-6 md:p-8">
+
+<img id="christmasTree" src="assets/arvore1.png" alt="Árvore de Natal" class="fixed bottom-0 leaft-0 z-10 w-36 md:w-48 pointer-events-none">
+
+
+<!-- Ícone da música atualizado com a nova cor vermelha -->
+<button id="musicBtn" class="fixed top-4 right-4 z-50 p-2 bg-white/70 backdrop-blur-md rounded-full shadow-lg h-10 w-10 flex items-center justify-center">
+    <i id="musicOnIcon" class="fa-solid fa-pause text-xl text-christmas-red hidden"></i>
+    <i id="musicOffIcon" class="fa-solid fa-play text-xl text-christmas-red"></i>
+</button>
+<audio id="backgroundMusic" src="assets/music/musica.mp3" loop></audio>
+
+  <div id="title-container" class="w-full text-center px-2">
+    <!-- Estrutura hierárquica para mais elegância e aplicação da sombra -->
+    <p class="text-xl sm:text-lg font-bold text-christmas-red mb-1 uppercase tracking-wider text-shadow-custom">Jogo da Memória</p>
+    <h1 class="text-6xl sm:text-7xl font-bold text-christmas-red leading-tight text-shadow-custom">RAYS</h1>
+    <br>
+    <p class="text-base sm:text-lg font-bold text-christmas-red mb-6 text-shadow-custom">Encontre os pares e ganhe um presente!</p>
+  </div>
+ <br>
+
+  <div id="start-screen" class="w-full max-w-sm sm:max-w-md mx-auto flex flex-col items-center gap-4 p-6 bg-white/80 backdrop-blur-md rounded-2xl shadow-xl border-2 border-christmas-red">
+    <h2 class="text-xl sm:text-2xl font-bold text-christmas-red drop-shadow">Escolha seu presente!</h2>
+    <select id="difficulty" class="w-full px-4 py-2 border-2 border-christmas-red rounded-md text-christmas-red text-center font-semibold bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-christmas-red transition">
+      <option value="">Selecione o Nível</option>
+      <option value="easy">Fácil (10% OFF)</option>
+      <option value="medium">Médio (15% OFF)</option>
+      <option value="hard">Difícil (50% OFF)</option>
+    </select>
+    <button id="startBtn" class="w-full sm:w-auto px-6 py-2 font-semibold rounded-lg bg-christmas-red text-white hover:bg-red-700 shadow transition">Iniciar Jogo</button>
+    <button id="rulesBtn" class="text-sm text-christmas-red font-semibold mt-2 hover:underline">Como funciona o prêmio?</button>
+  </div>
+
+  <div id="status" class="hidden relative z-10 w-full max-w-3xl mx-auto my-6 px-2 sm:px-4">
+    <div class="flex flex-row justify-around items-center w-full p-3 sm:p-4 rounded-xl bg-white/90 backdrop-blur-md shadow-md border-2 border-christmas-red text-christmas-red text-xs sm:text-base font-semibold tracking-wide animate-fade-in">
+      <div class="text-center">
+        <span class="flex items-center justify-center gap-1">⏳ TEMPO:</span>
+        <span id="timer" class="font-bold text-sm sm:text-lg">60</span>s
+      </div>
+      <div class="text-center">
+        <span class="flex items-center justify-center gap-1">✔️ ACERTOS:</span>
+        <span id="acertos" class="font-bold text-sm sm:text-lg">0</span>
+      </div>
+      <div class="text-center">
+        <span class="flex items-center justify-center gap-1">❌ ERROS:</span>
+        <span id="erros" class="font-bold text-sm sm:text-lg">0</span>
+      </div>
+    </div>
+  </div>
+  
+  <div id="gameBoard" class="hidden relative z-0 grid gap-1 sm:gap-2 w-full mx-auto mt-4 px-1 sm:px-4 md:max-w-2xl lg:max-w-4xl opacity-0 transition-opacity duration-500 pointer-events-none"></div>
+
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center z-50 p-4 pt-20 sm:pt-24 opacity-0 transition-opacity duration-300 pointer-events-none">
+    <div id="modal-content" class="bg-white/95 rounded-2xl shadow-2xl p-6 sm:p-8 text-center w-full max-w-md flex flex-col items-center gap-5 border-2 border-christmas-red">
+      <!-- Ícone de vitória atualizado -->
+      <span class="text-6xl">🎁</span>
+      <h3 id="modal-title" class="text-2xl sm:text-3xl font-bold text-christmas-red"></h3>
+      <p id="modal-instructions" class="text-gray-700 font-semibold text-base">Tire um print desta tela, poste nos stories e marque nosso Instagram @rays_loja para resgatar seu prêmio!</p>
+      <button id="resetBtn" class="px-8 py-3 font-bold text-lg rounded-xl bg-christmas-red text-white shadow-lg hover:bg-red-700 transform transition">Jogar Novamente</button>
+    </div>
+  </div>
+
+  <div id="rules-modal-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center z-50 p-4 pt-20 sm:pt-24 opacity-0 transition-opacity duration-300 pointer-events-none">
+    <div class="bg-white/95 rounded-2xl shadow-2xl p-6 sm:p-8 text-center w-full max-w-md flex flex-col items-center gap-5 border-2 border-christmas-red">
+      <h3 class="text-2xl font-bold text-christmas-red">Regras do Presente 🎁</h3>
+      <p class="text-gray-700 font-semibold text-base">Para ganhar, é simples: vença o jogo no nível que você escolheu, tire um print da tela de vitória e nos marque @rays_loja nos stories do Instagram. Válido por todo o  mês de dezembro!</p>
+      <button id="closeRulesBtn" class="w-full sm:w-auto px-6 py-2 font-semibold rounded-lg bg-christmas-red text-white hover:bg-red-700 shadow transition">Entendi!</button>
+    </div>
+  </div>
+  
+  <script src="script.js"></script>
+</body>
+</html>
